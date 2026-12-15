@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Tugas Besar Analisis Kompleksitas Algoritma
 
 ## Judul
@@ -19,3 +20,6 @@ https://www.kaggle.com/datasets/grouplens/movielens-20m-dataset
 1. Ulyva Lia Ramadhani_109102500010
 2. Marchello Christian_109102500014
 3. Raysa Valinda Vebriana_109102500029
+=======
+# tubes-aka
+>>>>>>> f628899ee68a42a1a5065be29b060affbd8e726f
