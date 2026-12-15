@@ -19,7 +19,7 @@ https://www.kaggle.com/datasets/grouplens/movielens-20m-dataset
 ## Anggota Kelompok
 1. Ulyva Lia Ramadhani_109102500010
 2. Marchello Christian_109102500014
-3. Raysa Valinda Vebriana_109102500029
+3. Raisya Valinda Febriani_109102500019
 =======
 # tubes-aka
 >>>>>>> f628899ee68a42a1a5065be29b060affbd8e726f
