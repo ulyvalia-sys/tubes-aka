@@ -1,21 +1,23 @@
-﻿movieId,title
-142,Shadows (Cienie) (1988)
-541,Blade Runner (1982)
-545,Harem (1985)
-592,Batman (1989)
-610,Heavy Metal (1981)
-681,Coup de torchon (Clean Slate) (1981)
-684,Windows (1980)
-709,Oliver & Company (1988)
-723,Two Friends (1986)
-771,"Life Is Rosy (a.k.a. Life Is Beautiful) (Vie est belle, La) (1987)"
-774,Wend Kuuni (a.k.a. God's Gift) (1982)
-792,"Hungarian Fairy Tale, A (Hol volt, hol nem volt) (1987)"
-890,Baton Rouge (Bâton rouge) (1988)
-921,My Favorite Year (1982)
-980,"Yes, Madam (a.k.a. Police Assassins) (a.k.a. In the Line of Duty 2) (Huang gu shi jie) (1985)"
-1033,"Fox and the Hound, The (1981)"
-1036,Die Hard (1988)
-1079,"Fish Called Wanda, A (1988)"
-1081,Victor/Victoria (1982)
-1088,Dirty Dancing (1987)
+n,langkah,Iteratif,Rekursif,skenario
+1,1,200.8,219.1,Kasus terbaik
+10,1,191.4,212.5,Kasus terbaik
+20,1,201.1,214.0,Kasus terbaik
+50,1,354.5,379.9,Kasus terbaik
+100,1,230.2,212.9,Kasus terbaik
+500,1,237.9,255.3,Kasus terbaik
+1000,1,253.3,451.6,Kasus terbaik
+5000,1,443.4,262.2,Kasus terbaik
+10000,1,252.6,264.6,Kasus terbaik
+20000,1,246.5,265.6,Kasus terbaik
+27278,1,250.0,261.8,Kasus terbaik
+1,1,208.8,254.4,Kasus terburuk
+10,4,541.2,655.6,Kasus terburuk
+20,5,630.9,743.9,Kasus terburuk
+50,6,701.3,867.3,Kasus terburuk
+100,7,820.6,985.5,Kasus terburuk
+500,9,1437.8,1709.3,Kasus terburuk
+1000,10,1593.0,1811.5,Kasus terburuk
+5000,13,2140.4,2448.1,Kasus terburuk
+10000,14,2348.5,2591.6,Kasus terburuk
+20000,15,2609.4,2811.3,Kasus terburuk
+27278,15,2456.3,2745.0,Kasus terburuk
