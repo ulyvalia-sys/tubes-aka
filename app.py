@@ -164,17 +164,25 @@ def ukur(fungsi, data, target, ulang=10_000, percobaan=5):
 
 
 st.subheader("📈 Uji Performa")
-st.write("Kasus terburuk: mencari movieId yang tidak ada.")
+st.write("Kasus terbaik: ID ada di tengah data. Kasus terburuk: ID tidak ada.")
 if st.button("Jalankan pengujian"):
     ukuran = [1, 10, 20, 50, 100, 500, 1000, 5000, 10000, 20000, len(data_film)]
-    baris = []
-    with st.spinner("Sedang menguji..."):
-        for n in ukuran:
-            bagian = data_film[:n]
-            target = bagian[-1]["movieId"] + 1
-            waktu = {nama: round(ukur(f, bagian, target), 1) for nama, f in METODE.items()}
-            baris.append({"n": n, **waktu})
-    perf = pd.DataFrame(baris)
-    st.line_chart(perf, x="n", y=list(METODE), x_label="Ukuran input (n)", y_label="Waktu (ns)")
-    st.dataframe(perf, hide_index=True)
-    st.download_button("Unduh hasil (CSV)", perf.to_csv(index=False), "perbandingan.csv")
+    skenario = {
+        "Kasus terbaik": lambda d: d[(len(d) - 1) // 2]["movieId"],
+        "Kasus terburuk": lambda d: d[-1]["movieId"] + 1,
+    }
+    semua = []
+    for judul, pilih_target in skenario.items():
+        baris = []
+        with st.spinner(f"Menguji {judul.lower()}..."):
+            for n in ukuran:
+                bagian = data_film[:n]
+                target = pilih_target(bagian)
+                waktu = {nama: round(ukur(f, bagian, target), 1) for nama, f in METODE.items()}
+                baris.append({"n": n, "langkah": binary_search(bagian, target)[1], **waktu})
+        perf = pd.DataFrame(baris)
+        st.markdown(f"#### {judul}")
+        st.line_chart(perf, x="n", y=list(METODE), x_label="Ukuran input (n)", y_label="Waktu (ns)")
+        st.dataframe(perf, hide_index=True)
+        semua.append(perf.assign(skenario=judul))
+    st.download_button("Unduh hasil (CSV)", pd.concat(semua).to_csv(index=False), "perbandingan.csv")
