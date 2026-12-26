@@ -4,7 +4,9 @@ import pandas as pd
 import requests
 import streamlit as st
 
-from scr.binary_search import binary_search
+from scr.binary_search import binary_search, binary_search_rekursif
+
+METODE = {"Iteratif": binary_search, "Rekursif": binary_search_rekursif}
 
 st.set_page_config(page_title="MovieLens Binary Search", layout="wide")
 
@@ -101,9 +103,10 @@ st.markdown(f"""
 # Pencarian berdasarkan ID
 with st.container(border=True, key="cari"):
     movie_id = st.number_input("🔍 Masukkan movieId", min_value=1, value=1, step=1)
+    metode = st.radio("Metode", list(METODE), horizontal=True)
 
 mulai = time.perf_counter_ns()
-hasil, langkah = binary_search(data_film, movie_id)
+hasil, langkah = METODE[metode](data_film, movie_id)
 durasi = time.perf_counter_ns() - mulai
 
 kolom_daftar, kolom_hasil, kolom_poster = st.columns(3)
@@ -147,3 +150,31 @@ with kolom_poster:
 # Rincian langkah, lebar penuh di bawah ketiga kolom
 with st.expander("🔎 Lihat rincian langkah Binary Search"):
     st.dataframe(jejak_langkah(data_film, movie_id), hide_index=True)
+
+# Perbandingan running time iteratif dan rekursif
+def ukur(fungsi, data, target, ulang=10_000, percobaan=5):
+    """Rata-rata waktu satu pencarian (ns), diambil dari percobaan tercepat."""
+    hasil = []
+    for _ in range(percobaan):
+        mulai = time.perf_counter_ns()
+        for _ in range(ulang):
+            fungsi(data, target)
+        hasil.append((time.perf_counter_ns() - mulai) / ulang)
+    return min(hasil)
+
+
+st.subheader("📈 Uji Performa")
+st.write("Kasus terburuk: mencari movieId yang tidak ada.")
+if st.button("Jalankan pengujian"):
+    ukuran = [1, 10, 20, 50, 100, 500, 1000, 5000, 10000, 20000, len(data_film)]
+    baris = []
+    with st.spinner("Sedang menguji..."):
+        for n in ukuran:
+            bagian = data_film[:n]
+            target = bagian[-1]["movieId"] + 1
+            waktu = {nama: round(ukur(f, bagian, target), 1) for nama, f in METODE.items()}
+            baris.append({"n": n, **waktu})
+    perf = pd.DataFrame(baris)
+    st.line_chart(perf, x="n", y=list(METODE), x_label="Ukuran input (n)", y_label="Waktu (ns)")
+    st.dataframe(perf, hide_index=True)
+    st.download_button("Unduh hasil (CSV)", perf.to_csv(index=False), "perbandingan.csv")
