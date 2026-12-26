@@ -95,7 +95,7 @@ st.markdown("""
 st.markdown(f"""
 <div style="background: linear-gradient(90deg, #1e1b4b, #6d28d9); color: white;
             padding: 24px; border-radius: 14px; margin-bottom: 16px;">
-    <div style="font-size: 30px; font-weight: 800;">🎬 MovieLens Metadata Manager</div>
+    <div style="font-size: 30px; font-weight: 800;">🎬 Movie Finder</div>
     <div>Binary Search O(log n) pada {len(data_film):,} film yang terurut berdasarkan movieId</div>
 </div>
 """, unsafe_allow_html=True)
