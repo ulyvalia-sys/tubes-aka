@@ -153,6 +153,7 @@ with tab_cari:
                       unsafe_allow_html=True)
         dua.markdown(f'<div class="skor oranye">🐢 Cek satu per satu<b>{biasa:,}</b>film diperiksa</div>',
                      unsafe_allow_html=True)
+        st.caption("Cek satu per satu hanya ilustrasi. Yang dibandingkan di tugas ini: Binary Search iteratif dan rekursif.")
         st.caption(f"Waktu Binary Search: {durasi / 1000:,.1f} mikrodetik (1 detik = 1.000.000 mikrodetik). "
                    "Buka tab 2 untuk melihat langkahnya.")
 
@@ -204,6 +205,15 @@ with tab_uji:
     st.write("Kalau datanya makin banyak, apakah pencariannya jadi jauh lebih lama? Coba buktikan.")
     st.markdown("- **Kasus terbaik:** filmnya pas di tengah, sekali periksa langsung ketemu.\n"
                 "- **Kasus terburuk:** filmnya tidak ada, jadi harus dibagi dua sampai habis.")
+    st.subheader("Kelas kompleksitas")
+    st.markdown("""
+| Algoritma | Terbaik | Rata-rata | Terburuk | Memori tambahan |
+|---|---|---|---|---|
+| Iteratif | O(1) | O(log n) | O(log n) | O(1) |
+| Rekursif | O(1) | O(log n) | O(log n) | O(log n) |
+""")
+    st.caption("Dari rumus T(n) = T(n/2) + 1: tiap langkah, data yang tersisa tinggal setengah.")
+
     if st.button("Mulai uji kecepatan", type="primary"):
         ukuran = [1, 10, 20, 50, 100, 500, 1000, 5000, 10000, 20000, len(data_film)]
         skenario = {"Kasus terbaik": lambda d: d[(len(d) - 1) // 2]["movieId"],
@@ -224,4 +234,11 @@ with tab_uji:
             semua.append(perf.assign(skenario=nama_kasus))
         st.success("Cara membacanya: jumlah film naik ribuan kali, tetapi langkah terburuk hanya naik "
                    "dari 1 ke sekitar 15. Itulah arti O(log n).")
+        akhir = semua[1].iloc[-1]
+        cepat, lambat = sorted(METODE, key=lambda nama: akhir[nama])
+        st.subheader("Analisis perbandingan")
+        st.write(f"Pada {int(akhir['n']):,} film (kasus terburuk), versi **{cepat}** butuh {akhir[cepat]:,.0f} ns "
+                 f"dan versi **{lambat}** {akhir[lambat]:,.0f} ns. Jumlah langkah keduanya sama, jadi kelas "
+                 "waktunya sama, O(log n). Selisih waktu umumnya berasal dari biaya pemanggilan fungsi pada "
+                 "versi rekursif. Selisih yang sangat kecil bisa berubah karena kondisi komputer.")
         st.download_button("Unduh hasil (CSV)", pd.concat(semua).to_csv(index=False), "perbandingan.csv")
