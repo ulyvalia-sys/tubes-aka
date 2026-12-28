@@ -8,7 +8,7 @@ from scr.binary_search import binary_search, binary_search_rekursif
 
 METODE = {"Iteratif": binary_search, "Rekursif": binary_search_rekursif}
 
-st.set_page_config(page_title="MovieLens Binary Search", layout="wide")
+st.set_page_config(page_title="Movie Finder", page_icon="🎬", layout="centered")
 
 
 # Membaca dataset lalu mengurutkannya berdasarkan movieId
@@ -78,80 +78,98 @@ def jejak_langkah(data, target):
 
 tabel_film, data_film = muat_data()
 
-# Warna untuk tiap kotak (nama kotak diambil dari key di st.container)
-st.markdown("""
-<style>
-.st-key-cari, .st-key-daftar, .st-key-hasil, .st-key-poster {
-    border-top: 6px solid #6d28d9;
-    background: rgba(109, 40, 217, 0.06);
-    box-shadow: 0 6px 18px rgba(30, 27, 75, 0.10);
-}
-.st-key-daftar { border-top-color: #2563eb; background: rgba(37, 99, 235, 0.06); }
-.st-key-poster { border-top-color: #db2777; background: rgba(219, 39, 119, 0.06); }
-</style>
-""", unsafe_allow_html=True)
+st.title("🎬 Movie Finder")
+st.write(f"Cari 1 film dari **{len(data_film):,} film** tanpa memeriksanya satu per satu.")
+st.info("**Bayangkan mencari kata di kamus.** Kamu buka bagian tengah, lalu lihat: kata yang dicari ada "
+        "di depan atau di belakang? Setengah kamus langsung bisa diabaikan. Ulangi sampai ketemu. "
+        "Cara ini namanya **Binary Search**. Syaratnya, data harus sudah berurutan.")
 
-# Judul halaman berwarna
-st.markdown(f"""
-<div style="background: linear-gradient(90deg, #1e1b4b, #6d28d9); color: white;
-            padding: 24px; border-radius: 14px; margin-bottom: 16px;">
-    <div style="font-size: 30px; font-weight: 800;">🎬 Movie Finder</div>
-    <div>Binary Search O(log n) pada {len(data_film):,} film yang terurut berdasarkan movieId</div>
-</div>
-""", unsafe_allow_html=True)
+tab_cari, tab_cara, tab_uji = st.tabs(["1. Cari film", "2. Lihat cara kerjanya", "3. Uji kecepatan"])
 
-# Pencarian berdasarkan ID
-with st.container(border=True, key="cari"):
-    movie_id = st.number_input("🔍 Masukkan movieId", min_value=1, value=1, step=1)
-    metode = st.radio("Metode", list(METODE), horizontal=True)
-
-mulai = time.perf_counter_ns()
-hasil, langkah = METODE[metode](data_film, movie_id)
-durasi = time.perf_counter_ns() - mulai
-
-kolom_daftar, kolom_hasil, kolom_poster = st.columns(3)
-
-with kolom_daftar:
-    with st.container(border=True, key="daftar"):
-        st.subheader("📋 Daftar Film")
-        kata = st.text_input("Cari ID dari judul")
-        cocok = tabel_film[tabel_film["title"].str.contains(kata, case=False, regex=False)]
-        st.dataframe(cocok[["movieId", "title"]].head(20), hide_index=True)
-
-with kolom_hasil:
-    with st.container(border=True, key="hasil"):
-        st.subheader("🎯 Hasil Pencarian")
-        if hasil:
-            st.markdown(f"### {hasil['title']}")
-            st.markdown(" ".join(f":violet-badge[{g}]" for g in hasil["genres"].split("|")))
-            if pd.notna(hasil["imdbId"]):
-                imdb = f"tt{int(hasil['imdbId']):07d}"
-                st.link_button("Lihat di IMDb", f"https://www.imdb.com/title/{imdb}/")
+with tab_cari:
+    cara = st.radio("Mau cari pakai apa?", ["Judul film", "Nomor film"], horizontal=True)
+    if cara == "Nomor film":
+        movie_id = st.number_input("Nomor film (movieId)", min_value=1, value=1, step=1)
+    else:
+        kata = st.text_input("Ketik judul film (bahasa Inggris), lalu tekan Enter", "Toy Story")
+        cocok = tabel_film[tabel_film["title"].str.contains(kata, case=False, regex=False)].head(50)
+        judul = dict(zip(cocok["movieId"], cocok["title"]))
+        if judul:
+            movie_id = st.selectbox("Pilih filmnya", list(judul), format_func=judul.get)
         else:
-            st.error(f"Film dengan movieId {movie_id} tidak ditemukan")
+            movie_id = None
+            st.warning("Judul tidak ditemukan. Coba kata lain.")
 
-        satu, dua = st.columns(2)
-        satu.metric("Jumlah langkah", langkah, border=True)
-        dua.metric("Waktu (ns)", f"{durasi:,}", border=True)
+    with st.expander("Pengaturan untuk yang ingin tahu"):
+        metode = st.radio("Versi Binary Search", list(METODE), horizontal=True,
+                          help="Iteratif memakai perulangan. Rekursif: fungsi memanggil dirinya sendiri.")
 
-with kolom_poster:
-    with st.container(border=True, key="poster"):
-        st.subheader("🖼️ Poster Film")
+    if movie_id is not None:
+        mulai = time.perf_counter_ns()
+        hasil, langkah = METODE[metode](data_film, movie_id)
+        durasi = time.perf_counter_ns() - mulai
+
         if hasil:
-            try:
-                poster = cari_poster(hasil["title"])
-                if poster:
-                    st.image(poster, caption=hasil["title"])
-                else:
-                    st.info("Poster tidak tersedia")
-            except requests.RequestException as error:
-                st.warning(f"Gagal mengambil poster: {error}")
+            kiri, kanan = st.columns([1, 2], gap="large")
+            with kiri:
+                try:
+                    poster = cari_poster(hasil["title"])
+                    if poster:
+                        st.image(poster)
+                    else:
+                        st.caption("Poster tidak tersedia")
+                except requests.RequestException:
+                    st.caption("Poster gagal dimuat")
+            with kanan:
+                st.subheader(hasil["title"])
+                st.markdown(" ".join(f":violet-badge[{g}]" for g in hasil["genres"].split("|")))
+                st.caption(f"Nomor film: {movie_id}")
+                if pd.notna(hasil["imdbId"]):
+                    st.link_button("Lihat di IMDb", f"https://www.imdb.com/title/tt{int(hasil['imdbId']):07d}/")
+        else:
+            st.error(f"Tidak ada film dengan nomor {movie_id}.")
 
-# Rincian langkah, lebar penuh di bawah ketiga kolom
-with st.expander("🔎 Lihat rincian langkah Binary Search"):
-    st.dataframe(jejak_langkah(data_film, movie_id), hide_index=True)
+        # Pencarian satu per satu: berhenti di posisi film, atau memeriksa semuanya
+        biasa = int(tabel_film["movieId"].searchsorted(movie_id)) + 1 if hasil else len(data_film)
+        satu, dua = st.columns(2)
+        satu.metric("Binary Search memeriksa", f"{langkah} film", border=True)
+        dua.metric("Cek satu per satu memeriksa", f"{biasa:,} film", border=True)
+        st.caption(f"Waktu Binary Search: {durasi / 1000:,.1f} mikrodetik (1 detik = 1.000.000 mikrodetik). "
+                   "Buka tab 2 untuk melihat langkahnya.")
 
-# Perbandingan running time iteratif dan rekursif
+with tab_cara:
+    if movie_id is None:
+        st.write("Pilih film dulu di tab 1.")
+    else:
+        jejak = jejak_langkah(data_film, int(movie_id))
+        st.write(f"Kita sedang mencari film nomor **{movie_id}**. Geser untuk maju selangkah demi selangkah.")
+        ke = 1
+        if len(jejak) > 1:
+            ke = st.slider("Langkah ke-", 1, len(jejak), 1, key=f"langkah_{movie_id}")
+        j = jejak[ke - 1]
+        n = len(data_film)
+        awal = j["Kiri"] / n * 100
+        lebar = max((j["Kanan"] - j["Kiri"] + 1) / n * 100, 0.8)
+        posisi = j["Tengah"] / n * 100
+        st.markdown(f"""<div style="position:relative;height:36px;background:#e5e7eb;border-radius:8px;overflow:hidden">
+<div style="position:absolute;left:{awal}%;width:{lebar}%;height:100%;background:#c4b5fd"></div>
+<div style="position:absolute;left:{posisi}%;width:3px;height:100%;background:#4c1d95"></div></div>""",
+                    unsafe_allow_html=True)
+        st.caption("Ungu muda: bagian yang masih mungkin. Garis ungu tua: film yang sedang diperiksa. Abu-abu: sudah diabaikan.")
+        film = data_film[j["Tengah"]]
+        st.write(f"Sisa kemungkinan: **{j['Kanan'] - j['Kiri'] + 1:,} film**. Kita intip yang di tengah: "
+                 f"nomor **{j['ID tengah']}** ({film['title']}).")
+        if j["Keputusan"] == "Ketemu":
+            st.success("Nomornya sama. Ketemu!")
+        elif j["Keputusan"] == "Cari di kanan":
+            st.warning(f"{j['ID tengah']} lebih kecil dari {movie_id}, jadi buang bagian kiri.")
+        else:
+            st.warning(f"{j['ID tengah']} lebih besar dari {movie_id}, jadi buang bagian kanan.")
+        if ke == len(jejak) and j["Keputusan"] != "Ketemu":
+            st.error("Tidak ada lagi yang bisa diperiksa, berarti filmnya tidak ada.")
+        with st.expander("Tabel semua langkah"):
+            st.dataframe(jejak, hide_index=True)
+
 def ukur(fungsi, data, target, ulang=10_000, percobaan=5):
     """Rata-rata waktu satu pencarian (ns), diambil dari percobaan tercepat."""
     hasil = []
@@ -163,26 +181,28 @@ def ukur(fungsi, data, target, ulang=10_000, percobaan=5):
     return min(hasil)
 
 
-st.subheader("📈 Uji Performa")
-st.write("Kasus terbaik: ID ada di tengah data. Kasus terburuk: ID tidak ada.")
-if st.button("Jalankan pengujian"):
-    ukuran = [1, 10, 20, 50, 100, 500, 1000, 5000, 10000, 20000, len(data_film)]
-    skenario = {
-        "Kasus terbaik": lambda d: d[(len(d) - 1) // 2]["movieId"],
-        "Kasus terburuk": lambda d: d[-1]["movieId"] + 1,
-    }
-    semua = []
-    for judul, pilih_target in skenario.items():
-        baris = []
-        with st.spinner(f"Menguji {judul.lower()}..."):
-            for n in ukuran:
-                bagian = data_film[:n]
-                target = pilih_target(bagian)
-                waktu = {nama: round(ukur(f, bagian, target), 1) for nama, f in METODE.items()}
-                baris.append({"n": n, "langkah": binary_search(bagian, target)[1], **waktu})
-        perf = pd.DataFrame(baris)
-        st.markdown(f"#### {judul}")
-        st.line_chart(perf, x="n", y=list(METODE), x_label="Ukuran input (n)", y_label="Waktu (ns)")
-        st.dataframe(perf, hide_index=True)
-        semua.append(perf.assign(skenario=judul))
-    st.download_button("Unduh hasil (CSV)", pd.concat(semua).to_csv(index=False), "perbandingan.csv")
+with tab_uji:
+    st.write("Kalau datanya makin banyak, apakah pencariannya jadi jauh lebih lama? Coba buktikan.")
+    st.markdown("- **Kasus terbaik:** filmnya pas di tengah, sekali periksa langsung ketemu.\n"
+                "- **Kasus terburuk:** filmnya tidak ada, jadi harus dibagi dua sampai habis.")
+    if st.button("Mulai uji kecepatan", type="primary"):
+        ukuran = [1, 10, 20, 50, 100, 500, 1000, 5000, 10000, 20000, len(data_film)]
+        skenario = {"Kasus terbaik": lambda d: d[(len(d) - 1) // 2]["movieId"],
+                    "Kasus terburuk": lambda d: d[-1]["movieId"] + 1}
+        semua = []
+        for nama_kasus, pilih_target in skenario.items():
+            baris = []
+            with st.spinner(f"Menguji {nama_kasus.lower()}..."):
+                for n in ukuran:
+                    bagian = data_film[:n]
+                    target = pilih_target(bagian)
+                    waktu = {nama: round(ukur(f, bagian, target), 1) for nama, f in METODE.items()}
+                    baris.append({"n": n, "langkah": binary_search(bagian, target)[1], **waktu})
+            perf = pd.DataFrame(baris)
+            st.subheader(nama_kasus)
+            st.line_chart(perf, x="n", y=list(METODE), x_label="Jumlah film", y_label="Waktu (nanodetik)")
+            st.dataframe(perf, hide_index=True)
+            semua.append(perf.assign(skenario=nama_kasus))
+        st.success("Cara membacanya: jumlah film naik ribuan kali, tetapi langkah terburuk hanya naik "
+                   "dari 1 ke sekitar 15. Itulah arti O(log n).")
+        st.download_button("Unduh hasil (CSV)", pd.concat(semua).to_csv(index=False), "perbandingan.csv")
