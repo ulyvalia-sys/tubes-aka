@@ -80,23 +80,47 @@ tabel_film, data_film = muat_data()
 
 st.markdown("""
 <style>
-.stApp { background: linear-gradient(180deg, #f5f0ff 0%, #ffffff 45%); }
-.hero { background: linear-gradient(135deg, #6d28d9, #db2777); color: white;
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap');
+.stApp, .stApp p, .stApp li, .stApp label, .stApp h1, .stApp h2, .stApp h3, .stApp button, .stApp input, .stApp table, .stApp div.hero, .stApp div.skor {
+    font-family: 'Plus Jakarta Sans', sans-serif; }
+.stApp p, .stApp li { line-height: 1.7; }
+.stApp { background: linear-gradient(180deg, #eef7f8 0%, #ffffff 45%); }
+.hero { background: linear-gradient(135deg, #1d5f8a, #0f766e); color: white;
         border-radius: 24px; padding: 32px 24px; text-align: center; margin-bottom: 20px; }
-.hero .angka { font-size: 88px; font-weight: 800; line-height: 1; color: #fde047; }
+.hero .angka { font-size: 88px; font-weight: 800; line-height: 1; color: #ffffff; }
 .hero .judul { font-size: 24px; font-weight: 700; }
-.st-key-kartu { background: #ffffff; border: 2px solid #c4b5fd; border-radius: 24px;
-                box-shadow: 0 10px 28px rgba(109, 40, 217, 0.18); }
+.st-key-kartu { background: #ffffff; border: 2px solid #b5dbe0; border-radius: 24px;
+                box-shadow: 0 10px 28px rgba(29, 95, 138, 0.18); }
 .skor { border-radius: 20px; padding: 18px; text-align: center; margin-bottom: 8px; color: white; }
 .skor b { display: block; font-size: 44px; line-height: 1.2; }
-.ungu { background: linear-gradient(135deg, #6d28d9, #4f46e5); }
-.oranye { background: linear-gradient(135deg, #c2410c, #be185d); }
+[data-testid="stAlertContainer"] { background: #e8f4f6; border-left: 5px solid #1d5f8a; }
+[data-testid="stAlertContainer"] * { color: #123b52; }
+.biru { background: linear-gradient(135deg, #1d5f8a, #1d5f8a); }
+.oranye { background: linear-gradient(135deg, #0f766e, #0b5f59); }
+.tiket { display: flex; border-radius: 18px; overflow: hidden; margin-bottom: 20px; color: white; }
+.tiket .utama { flex: 1; padding: 28px; background: #1d5f8a; }
+.tiket .nama { font-size: 40px; font-weight: 800; line-height: 1.2; }
+.tiket .sobek { width: 150px; padding: 20px 10px; background: #0f766e; text-align: center;
+    border-left: 4px dashed white; display: flex; flex-direction: column; justify-content: center; }
+.tiket .sobek b { font-size: 64px; line-height: 1.1; }
+.st-key-kartu { border-top: 16px solid transparent !important;
+    border-image: repeating-linear-gradient(90deg, #123b52 0 18px, white 18px 26px) 16 0 0 0; }
+.skor { border: 3px dashed rgba(255,255,255,0.7); outline: 6px solid transparent; }
+@media (max-width: 500px) { .tiket { flex-direction: column; }
+    .tiket .sobek { width: auto; border-left: 0; border-top: 4px dashed white; } }
+.stMainBlockContainer { max-width: 1000px; }
+.tiket { border-radius: 10px; }
+.tiket .utama { padding: 18px 28px; }
+.tiket .nama { font-size: 32px; }
+.tiket .sobek { width: 200px; padding: 10px; }
+.tiket .sobek b { font-size: 40px; }
 </style>
-<div class="hero">
-  <div style="font-size:40px;font-weight:800">🎬 FlickFinder</div>
-  <div class="judul">🍿 Cari 1 film dari 27 ribu, cukup periksa maksimal</div>
-  <div class="angka">15×</div>
-  <div>Periksa yang tengah, buang setengahnya. Coba sendiri 👇</div>
+<div class="tiket">
+  <div class="utama">
+    <div class="nama">FlickFinder</div>
+    <div>Cari 1 film dari 27 ribu tanpa memeriksanya satu per satu. Periksa yang tengah, buang setengahnya.</div>
+  </div>
+  <div class="sobek"><span>paling banyak</span><b>15</b><span>kali cek</span></div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -114,7 +138,7 @@ with tab_cari:
             movie_id = st.selectbox("Pilih filmnya", list(judul), format_func=judul.get)
         else:
             movie_id = None
-            st.warning("Judul tidak ditemukan. Coba kata lain.")
+            st.info("Judul tidak ditemukan. Coba kata lain.")
 
     with st.expander("Pengaturan untuk yang ingin tahu"):
         metode = st.radio("Versi Binary Search", list(METODE), horizontal=True,
@@ -139,56 +163,68 @@ with tab_cari:
                     st.caption("Poster gagal dimuat")
             with kanan:
                 st.subheader(hasil["title"])
-                st.markdown(" ".join(f":violet-badge[{g}]" for g in hasil["genres"].split("|")))
+                st.markdown(" ".join(f":blue-badge[{g}]" for g in hasil["genres"].split("|")))
                 st.caption(f"Nomor film: {movie_id}")
                 if pd.notna(hasil["imdbId"]):
                     st.link_button("Lihat di IMDb", f"https://www.imdb.com/title/tt{int(hasil['imdbId']):07d}/")
         else:
-            st.error(f"Tidak ada film dengan nomor {movie_id}.")
+            st.info(f"Tidak ada film dengan nomor {movie_id}.")
 
         # Pencarian satu per satu: berhenti di posisi film, atau memeriksa semuanya
         biasa = int(tabel_film["movieId"].searchsorted(movie_id)) + 1 if hasil else len(data_film)
         satu, dua = st.columns(2)
-        satu.markdown(f'<div class="skor ungu">⚡ Binary Search<b>{langkah}</b>film diperiksa</div>',
+        satu.markdown(f'<div class="skor biru">Binary Search<b>{langkah}</b>film diperiksa</div>',
                       unsafe_allow_html=True)
-        dua.markdown(f'<div class="skor oranye">🐢 Cek satu per satu<b>{biasa:,}</b>film diperiksa</div>',
+        dua.markdown(f'<div class="skor oranye">Cek satu per satu<b>{biasa:,}</b>film diperiksa</div>',
                      unsafe_allow_html=True)
         st.caption("Cek satu per satu hanya ilustrasi. Yang dibandingkan di tugas ini: Binary Search iteratif dan rekursif.")
         st.caption(f"Waktu Binary Search: {durasi / 1000:,.1f} mikrodetik (1 detik = 1.000.000 mikrodetik). "
                    "Buka tab 2 untuk melihat langkahnya.")
 
+def geser(kunci, arah):
+    st.session_state[kunci] += arah
+
+
 with tab_cara:
     if movie_id is None:
-        st.write("Pilih film dulu di tab 1.")
+        st.info("Pilih film dulu di tab 1.")
     else:
         jejak = jejak_langkah(data_film, int(movie_id))
-        st.write(f"Kita sedang mencari film nomor **{movie_id}**. Geser untuk maju selangkah demi selangkah.")
-        ke = 1
-        if len(jejak) > 1:
-            ke = st.slider("Langkah ke-", 1, len(jejak), 1, key=f"langkah_{movie_id}")
+        kunci = f"langkah_{movie_id}"
+        ke = st.session_state.setdefault(kunci, 1)
         j = jejak[ke - 1]
         n = len(data_film)
-        awal = j["Kiri"] / n * 100
-        lebar = max((j["Kanan"] - j["Kiri"] + 1) / n * 100, 0.8)
-        posisi = j["Tengah"] / n * 100
-        st.markdown(f"""<div style="position:relative;height:36px;background:#e5e7eb;border-radius:8px;overflow:hidden">
-<div style="position:absolute;left:{awal}%;width:{lebar}%;height:100%;background:#c4b5fd"></div>
-<div style="position:absolute;left:{posisi}%;width:3px;height:100%;background:#4c1d95"></div></div>""",
-                    unsafe_allow_html=True)
-        st.caption("Ungu muda: bagian yang masih mungkin. Garis ungu tua: film yang sedang diperiksa. Abu-abu: sudah diabaikan.")
-        film = data_film[j["Tengah"]]
-        st.write(f"Sisa kemungkinan: **{j['Kanan'] - j['Kiri'] + 1:,} film**. Kita periksa yang di tengah: "
-                 f"nomor **{j['ID tengah']}** ({film['title']}).")
+        st.subheader("Ayo ikut mencari!")
+
+        satu, dua = st.columns(2)
+        satu.markdown(f'<div class="skor biru">Nomor yang dicari<b>{movie_id}</b></div>',
+                      unsafe_allow_html=True)
+        dua.markdown(f'<div class="skor oranye">Nomor di tengah<b>{j["ID tengah"]}</b></div>',
+                     unsafe_allow_html=True)
+
         if j["Keputusan"] == "Ketemu":
-            st.success("Nomornya sama. Ketemu!")
+            st.info(f"### Sama! Ketemu: {data_film[j['Tengah']]['title']}")
+        elif ke == len(jejak):
+            st.info("### Sudah habis. Filmnya tidak ada.")
         elif j["Keputusan"] == "Cari di kanan":
-            st.warning(f"{j['ID tengah']} lebih kecil dari {movie_id}, jadi buang bagian kiri.")
+            st.info(f"### {movie_id} lebih besar. Buang yang KIRI!")
         else:
-            st.warning(f"{j['ID tengah']} lebih besar dari {movie_id}, jadi buang bagian kanan.")
-        if ke == len(jejak) and j["Keputusan"] != "Ketemu":
-            st.error("Tidak ada lagi yang bisa diperiksa, berarti filmnya tidak ada.")
-        with st.expander("Tabel semua langkah"):
-            st.dataframe(jejak, hide_index=True)
+            st.info(f"### {movie_id} lebih kecil. Buang yang KANAN!")
+
+        kiri, kanan = st.columns(2)
+        kiri.button("Mundur", on_click=geser, args=(kunci, -1), disabled=ke == 1, width="stretch")
+        kanan.button("Lanjut", on_click=geser, args=(kunci, 1), disabled=ke == len(jejak),
+                     type="primary", width="stretch")
+
+        st.markdown("**Lihat, daftarnya makin kecil!**")
+        batang = ""
+        for b in jejak[:ke]:
+            sisa = b["Kanan"] - b["Kiri"] + 1
+            batang += (f'<div style="font-size:14px;margin-top:8px">Langkah {b["Langkah"]}: sisa {sisa:,} film</div>'
+                       '<div style="position:relative;height:18px;background:#e5e7eb;border-radius:9px">'
+                       f'<div style="position:absolute;left:{b["Kiri"] / n * 100}%;width:{max(sisa / n * 100, 1)}%;'
+                       'height:100%;border-radius:9px;background:linear-gradient(90deg,#1d5f8a,#0f766e)"></div></div>')
+        st.markdown(batang, unsafe_allow_html=True)
 
 def ukur(fungsi, data, target, ulang=10_000, percobaan=5):
     """Rata-rata waktu satu pencarian (ns), diambil dari percobaan tercepat."""
@@ -227,7 +263,7 @@ with tab_uji:
         for tab, nama_kasus, perf in zip(st.tabs(list(skenario)), skenario, semua):
             with tab:
                 st.line_chart(perf, x="n", y=list(METODE), x_label="Jumlah film",
-                              y_label="Waktu (nanodetik)", color=["#6d28d9", "#db2777"])
+                              y_label="Waktu (nanodetik)", color=["#1d5f8a", "#0f766e"])
                 with st.expander("Lihat tabel angka"):
                     st.dataframe(perf.drop(columns="skenario"), hide_index=True, width="stretch")
 
