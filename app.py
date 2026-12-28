@@ -202,43 +202,54 @@ def ukur(fungsi, data, target, ulang=10_000, percobaan=5):
 
 
 with tab_uji:
-    st.write("Kalau datanya makin banyak, apakah pencariannya jadi jauh lebih lama? Coba buktikan.")
-    st.markdown("- **Kasus terbaik:** filmnya pas di tengah, sekali periksa langsung ketemu.\n"
-                "- **Kasus terburuk:** filmnya tidak ada, jadi harus dibagi dua sampai habis.")
-    st.subheader("Kelas kompleksitas")
-    st.markdown("""
-| Algoritma | Terbaik | Rata-rata | Terburuk | Memori tambahan |
-|---|---|---|---|---|
-| Iteratif | O(1) | O(log n) | O(log n) | O(1) |
-| Rekursif | O(1) | O(log n) | O(log n) | O(log n) |
-""")
-    st.caption("Dari rumus T(n) = T(n/2) + 1: tiap langkah, data yang tersisa tinggal setengah.")
+    st.subheader("Makin banyak film, makin lama?")
+    st.write("Uji kedua versi dari 1 sampai 27 ribu film.")
+    satu, dua = st.columns(2)
+    satu.info("**Kasus terbaik**\n\nFilm ada di tengah, sekali periksa ketemu.")
+    dua.warning("**Kasus terburuk**\n\nFilm tidak ada, dibagi dua sampai habis.")
 
-    if st.button("Mulai uji kecepatan", type="primary"):
+    if st.button("Mulai uji kecepatan", type="primary", width="stretch"):
         ukuran = [1, 10, 20, 50, 100, 500, 1000, 5000, 10000, 20000, len(data_film)]
         skenario = {"Kasus terbaik": lambda d: d[(len(d) - 1) // 2]["movieId"],
                     "Kasus terburuk": lambda d: d[-1]["movieId"] + 1}
         semua = []
-        for nama_kasus, pilih_target in skenario.items():
-            baris = []
-            with st.spinner(f"Menguji {nama_kasus.lower()}..."):
+        with st.spinner("Sedang menguji, tunggu sebentar..."):
+            for nama_kasus, pilih_target in skenario.items():
+                baris = []
                 for n in ukuran:
                     bagian = data_film[:n]
                     target = pilih_target(bagian)
                     waktu = {nama: round(ukur(f, bagian, target), 1) for nama, f in METODE.items()}
                     baris.append({"n": n, "langkah": binary_search(bagian, target)[1], **waktu})
-            perf = pd.DataFrame(baris)
-            st.subheader(nama_kasus)
-            st.line_chart(perf, x="n", y=list(METODE), x_label="Jumlah film", y_label="Waktu (nanodetik)")
-            st.dataframe(perf, hide_index=True)
-            semua.append(perf.assign(skenario=nama_kasus))
-        st.success("Cara membacanya: jumlah film naik ribuan kali, tetapi langkah terburuk hanya naik "
-                   "dari 1 ke sekitar 15. Itulah arti O(log n).")
+                semua.append(pd.DataFrame(baris).assign(skenario=nama_kasus))
+
+        st.subheader("Hasil pengujian")
+        for tab, nama_kasus, perf in zip(st.tabs(list(skenario)), skenario, semua):
+            with tab:
+                st.line_chart(perf, x="n", y=list(METODE), x_label="Jumlah film",
+                              y_label="Waktu (nanodetik)", color=["#6d28d9", "#db2777"])
+                with st.expander("Lihat tabel angka"):
+                    st.dataframe(perf.drop(columns="skenario"), hide_index=True, width="stretch")
+
         akhir = semua[1].iloc[-1]
         cepat, lambat = sorted(METODE, key=lambda nama: akhir[nama])
-        st.subheader("Analisis perbandingan")
-        st.write(f"Pada {int(akhir['n']):,} film (kasus terburuk), versi **{cepat}** butuh {akhir[cepat]:,.0f} ns "
-                 f"dan versi **{lambat}** {akhir[lambat]:,.0f} ns. Jumlah langkah keduanya sama, jadi kelas "
-                 "waktunya sama, O(log n). Selisih waktu umumnya berasal dari biaya pemanggilan fungsi pada "
-                 "versi rekursif. Selisih yang sangat kecil bisa berubah karena kondisi komputer.")
+        with st.container(border=True):
+            st.subheader("Analisis perbandingan")
+            kiri, kanan = st.columns(2)
+            kiri.metric("Iteratif (terburuk)", f"{akhir['Iteratif']:,.0f} ns")
+            kanan.metric("Rekursif (terburuk)", f"{akhir['Rekursif']:,.0f} ns")
+            st.write(f"Pada {int(akhir['n']):,} film, versi **{cepat}** lebih cepat daripada **{lambat}**. "
+                     "Jumlah langkah keduanya sama, jadi kelas waktunya sama, O(log n). Selisih waktu umumnya "
+                     "berasal dari biaya pemanggilan fungsi pada versi rekursif. Selisih yang sangat kecil "
+                     "bisa berubah karena kondisi komputer.")
         st.download_button("Unduh hasil (CSV)", pd.concat(semua).to_csv(index=False), "perbandingan.csv")
+
+    with st.container(border=True):
+        st.subheader("Kelas kompleksitas")
+        st.markdown("""
+| Algoritma | Terbaik | Rata-rata | Terburuk | Memori tambahan |
+|---|---|---|---|---|
+| Iteratif | O(1) | O(log n) | O(log n) | O(1) |
+| Rekursif | O(1) | O(log n) | O(log n) | O(log n) |
+""")
+        st.caption("Dari rumus T(n) = T(n/2) + 1: tiap langkah, data yang tersisa tinggal setengah.")
