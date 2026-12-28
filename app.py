@@ -8,7 +8,7 @@ from scr.binary_search import binary_search, binary_search_rekursif
 
 METODE = {"Iteratif": binary_search, "Rekursif": binary_search_rekursif}
 
-st.set_page_config(page_title="Movie Finder", page_icon="🎬", layout="centered")
+st.set_page_config(page_title="FlickFinder", page_icon="🎬", layout="centered")
 
 
 # Membaca dataset lalu mengurutkannya berdasarkan movieId
@@ -93,10 +93,10 @@ st.markdown("""
 .oranye { background: linear-gradient(135deg, #c2410c, #be185d); }
 </style>
 <div class="hero">
-  <div style="font-size:40px;font-weight:800">🎬 Movie Finder</div>
-  <div class="judul">🍿 Cari 1 film dari 27 ribu, cukup ngintip maksimal</div>
+  <div style="font-size:40px;font-weight:800">🎬 FlickFinder</div>
+  <div class="judul">🍿 Cari 1 film dari 27 ribu, cukup periksa maksimal</div>
   <div class="angka">15×</div>
-  <div>Intip yang tengah, buang setengahnya. Coba sendiri 👇</div>
+  <div>Periksa yang tengah, buang setengahnya. Coba sendiri 👇</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -149,9 +149,9 @@ with tab_cari:
         # Pencarian satu per satu: berhenti di posisi film, atau memeriksa semuanya
         biasa = int(tabel_film["movieId"].searchsorted(movie_id)) + 1 if hasil else len(data_film)
         satu, dua = st.columns(2)
-        satu.markdown(f'<div class="skor ungu">⚡ Binary Search<b>{langkah}×</b>ngintip</div>',
+        satu.markdown(f'<div class="skor ungu">⚡ Binary Search<b>{langkah}</b>film diperiksa</div>',
                       unsafe_allow_html=True)
-        dua.markdown(f'<div class="skor oranye">🐢 Cek satu per satu<b>{biasa:,}×</b>ngintip</div>',
+        dua.markdown(f'<div class="skor oranye">🐢 Cek satu per satu<b>{biasa:,}</b>film diperiksa</div>',
                      unsafe_allow_html=True)
         st.caption(f"Waktu Binary Search: {durasi / 1000:,.1f} mikrodetik (1 detik = 1.000.000 mikrodetik). "
                    "Buka tab 2 untuk melihat langkahnya.")
@@ -176,7 +176,7 @@ with tab_cara:
                     unsafe_allow_html=True)
         st.caption("Ungu muda: bagian yang masih mungkin. Garis ungu tua: film yang sedang diperiksa. Abu-abu: sudah diabaikan.")
         film = data_film[j["Tengah"]]
-        st.write(f"Sisa kemungkinan: **{j['Kanan'] - j['Kiri'] + 1:,} film**. Kita intip yang di tengah: "
+        st.write(f"Sisa kemungkinan: **{j['Kanan'] - j['Kiri'] + 1:,} film**. Kita periksa yang di tengah: "
                  f"nomor **{j['ID tengah']}** ({film['title']}).")
         if j["Keputusan"] == "Ketemu":
             st.success("Nomornya sama. Ketemu!")
