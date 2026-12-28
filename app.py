@@ -78,11 +78,27 @@ def jejak_langkah(data, target):
 
 tabel_film, data_film = muat_data()
 
-st.title("🎬 Movie Finder")
-st.write(f"Cari 1 film dari **{len(data_film):,} film** tanpa memeriksanya satu per satu.")
-st.info("**Bayangkan mencari kata di kamus.** Kamu buka bagian tengah, lalu lihat: kata yang dicari ada "
-        "di depan atau di belakang? Setengah kamus langsung bisa diabaikan. Ulangi sampai ketemu. "
-        "Cara ini namanya **Binary Search**. Syaratnya, data harus sudah berurutan.")
+st.markdown("""
+<style>
+.stApp { background: linear-gradient(180deg, #f5f0ff 0%, #ffffff 45%); }
+.hero { background: linear-gradient(135deg, #6d28d9, #db2777); color: white;
+        border-radius: 24px; padding: 32px 24px; text-align: center; margin-bottom: 20px; }
+.hero .angka { font-size: 88px; font-weight: 800; line-height: 1; color: #fde047; }
+.hero .judul { font-size: 24px; font-weight: 700; }
+.st-key-kartu { background: #ffffff; border: 2px solid #c4b5fd; border-radius: 24px;
+                box-shadow: 0 10px 28px rgba(109, 40, 217, 0.18); }
+.skor { border-radius: 20px; padding: 18px; text-align: center; margin-bottom: 8px; color: white; }
+.skor b { display: block; font-size: 44px; line-height: 1.2; }
+.ungu { background: linear-gradient(135deg, #6d28d9, #4f46e5); }
+.oranye { background: linear-gradient(135deg, #c2410c, #be185d); }
+</style>
+<div class="hero">
+  <div style="font-size:40px;font-weight:800">🎬 Movie Finder</div>
+  <div class="judul">🍿 Cari 1 film dari 27 ribu, cukup ngintip maksimal</div>
+  <div class="angka">15×</div>
+  <div>Intip yang tengah, buang setengahnya. Coba sendiri 👇</div>
+</div>
+""", unsafe_allow_html=True)
 
 tab_cari, tab_cara, tab_uji = st.tabs(["1. Cari film", "2. Lihat cara kerjanya", "3. Uji kecepatan"])
 
@@ -91,7 +107,7 @@ with tab_cari:
     if cara == "Nomor film":
         movie_id = st.number_input("Nomor film (movieId)", min_value=1, value=1, step=1)
     else:
-        kata = st.text_input("Ketik judul film (bahasa Inggris), lalu tekan Enter", "Toy Story")
+        kata = st.text_input("Ketik judul film (bahasa Inggris), lalu tekan Enter", "Interstellar")
         cocok = tabel_film[tabel_film["title"].str.contains(kata, case=False, regex=False)].head(50)
         judul = dict(zip(cocok["movieId"], cocok["title"]))
         if judul:
@@ -110,7 +126,8 @@ with tab_cari:
         durasi = time.perf_counter_ns() - mulai
 
         if hasil:
-            kiri, kanan = st.columns([1, 2], gap="large")
+            kartu = st.container(border=True, key="kartu")
+            kiri, kanan = kartu.columns([1, 2], gap="large")
             with kiri:
                 try:
                     poster = cari_poster(hasil["title"])
@@ -132,8 +149,10 @@ with tab_cari:
         # Pencarian satu per satu: berhenti di posisi film, atau memeriksa semuanya
         biasa = int(tabel_film["movieId"].searchsorted(movie_id)) + 1 if hasil else len(data_film)
         satu, dua = st.columns(2)
-        satu.metric("Binary Search memeriksa", f"{langkah} film", border=True)
-        dua.metric("Cek satu per satu memeriksa", f"{biasa:,} film", border=True)
+        satu.markdown(f'<div class="skor ungu">⚡ Binary Search<b>{langkah}×</b>ngintip</div>',
+                      unsafe_allow_html=True)
+        dua.markdown(f'<div class="skor oranye">🐢 Cek satu per satu<b>{biasa:,}×</b>ngintip</div>',
+                     unsafe_allow_html=True)
         st.caption(f"Waktu Binary Search: {durasi / 1000:,.1f} mikrodetik (1 detik = 1.000.000 mikrodetik). "
                    "Buka tab 2 untuk melihat langkahnya.")
 
